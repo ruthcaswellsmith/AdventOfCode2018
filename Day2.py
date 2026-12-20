@@ -13,15 +13,13 @@ if __name__ == '__main__':
             triplicates = True if triplicates else line.count(c) == 3
             if duplicates and triplicates:
                 break
-        if duplicates:
-            count_of_duplicates += 1
-        if triplicates:
-            count_of_triplicates += 1
+        count_of_duplicates += 1 if duplicates else 0
+        count_of_triplicates += 1 if triplicates else 0
 
     print(f"The answer to part 1 is {count_of_duplicates * count_of_triplicates}")
 
     target_len = len(data[0]) - 1
-    common = None
+    common = []
     for i in range(len(data) - 1):
         for j in range(i + 1, len(data)):
             matches = [c1 == c2 for c1, c2 in zip(data[i], data[j])]
