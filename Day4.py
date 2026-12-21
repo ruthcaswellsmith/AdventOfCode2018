@@ -48,16 +48,24 @@ def get_sleep_times(info: List) -> Dict:
 
     return sleep_times
 
+def get_stats(sleep_times: Dict):
+    sleep_per_min, sleepiest_min_per_guard = {}, {}
+    for g, v in sleep_times.items():
+        sleep_per_min[g] = sleep_times[g].sum(axis=0)
+        sleepiest_min_per_guard[g] = sleep_per_min[g].argmax()
+    return sleep_per_min, sleepiest_min_per_guard
+
 if __name__ == '__main__':
     filename = 'input/Day4.txt'
     data = read_file(filename)
 
     info = process_data(data)
     sleep_times = get_sleep_times(info)
+    sleep_per_min, sleepiest_min = get_stats(sleep_times)
 
     total_sleep_time = {g: sum(sum(v)) for g, v in sleep_times.items()}
     sleepiest_guard = max(total_sleep_time, key=total_sleep_time.get)
-    col_sums = sleep_times[sleepiest_guard].sum(axis=0)
-    sleepiest_min = col_sums.argmax()
+    print(f"The answer to part 1 is {sleepiest_guard * sleepiest_min[sleepiest_guard]}")
 
-    print(f"The answer to part 1 is {sleepiest_guard * sleepiest_min}")
+    sleepiest_guard = max(sleep_per_min, key=lambda g: sleep_per_min[g].max())
+    print(f"The answer to part 2 is {sleepiest_guard * sleepiest_min[sleepiest_guard]}")
