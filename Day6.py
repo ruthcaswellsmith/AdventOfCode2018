@@ -3,6 +3,7 @@ from typing import List, Dict, Union
 
 from collections import Counter
 
+TOTAL = 10_000
 
 def get_all_points(points: List[tuple]) -> Dict:
     min_row, max_row = min([p[0] for p in points]), max([p[0] for p in points])
@@ -38,3 +39,6 @@ if __name__ == '__main__':
     highest_count = Counter(closest_point.values()).most_common(1)[0][1]
 
     print(f'The answer to Part 1 is {highest_count}')
+
+    size_of_region = len([k for k, v in all_points.items() if sum(v.values()) < TOTAL])
+    print(f'The answer to Part 2 is {size_of_region}')
