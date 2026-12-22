@@ -38,13 +38,10 @@ def process_part1(steps: Dict, prereqs: Dict, start: set) -> str:
         ordered_steps.append(step)
         if step in steps:
             next_steps = next_steps.union(set(steps[step]))
-        kept = []
-        for s in next_steps:
-            if all(ch in ordered_steps for ch in prereqs[s]):
-                heapq.heappush(heap, s)
-            else:
-                kept.append(s)
-        next_steps = set(kept)
+        ready = {s for s in next_steps if set(prereqs[s]) <= set(ordered_steps)}
+        for s in ready:
+            heapq.heappush(heap, s)
+        next_steps -= ready
     return "".join(ordered_steps)
 
 def process_part2(steps: Dict, prereqs: Dict, start: set) -> int:
@@ -64,13 +61,10 @@ def process_part2(steps: Dict, prereqs: Dict, start: set) -> int:
                     workers[w] = (None, 0)
                     if task in steps:
                         next_steps = next_steps.union(set(steps[task]))
-                    kept = []
-                    for s in next_steps:
-                        if all(ch in ordered_steps for ch in prereqs[s]):
-                            heapq.heappush(heap, s)
-                        else:
-                            kept.append(s)
-                    next_steps = set(kept)
+                    ready = {s for s in next_steps if set(prereqs[s]) <= set(ordered_steps)}
+                    for s in ready:
+                        heapq.heappush(heap, s)
+                    next_steps -= ready
         while heap and any(time==0 for task, time in workers):
             # Pop off the heap as long as we have a worker available
             worker = next((i for i, (task, time) in enumerate(workers) if time == 0), None)
