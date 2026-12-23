@@ -9,6 +9,10 @@ class Node:
         self.metadata = []
         self.children = []
 
+    @property
+    def sum_of_metadata(self):
+        return sum(self.metadata)
+
     @staticmethod
     def get_next_num(line: str, ind: int) -> tuple[int, int]:
         try:
@@ -43,9 +47,16 @@ def build_tree(line: str) -> Node:
     return tree
 
 if __name__ == '__main__':
-    filename = 'input/test.txt'
+    filename = 'input/Day8.txt'
     data = read_file(filename)
 
     tree = build_tree(data[0])
 
-    print('h')
+    stack = [tree]
+    total_metadata = 0
+    while stack:
+        node = stack.pop()
+        total_metadata += node.sum_of_metadata
+        for child in node.children:
+            stack.append(child)
+    print(f'The answer to Part 1 is {total_metadata}')
