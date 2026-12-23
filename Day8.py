@@ -21,6 +21,18 @@ class Node:
             return int(line[ind:]), 0
         return int(line[ind:][:sp]), sp
 
+    def find_value(self) -> int:
+        if not self.children:
+            return self.sum_of_metadata
+        else:
+            v = 0
+            for m in self.metadata:
+                if m > len(self.children):
+                    v += 0
+                else:
+                    v += self.children[m - 1].find_value()
+            return v
+
 def build_tree(line: str) -> Node:
     ind = 0
     tree = Node(line, ind)
@@ -46,6 +58,7 @@ def build_tree(line: str) -> Node:
 
     return tree
 
+
 if __name__ == '__main__':
     filename = 'input/Day8.txt'
     data = read_file(filename)
@@ -60,3 +73,5 @@ if __name__ == '__main__':
         for child in node.children:
             stack.append(child)
     print(f'The answer to Part 1 is {total_metadata}')
+
+    print(f'The answer to Part 2 is {tree.find_value()}')
