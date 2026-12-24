@@ -13,16 +13,13 @@ class MarbleMania:
         self.player = 0
         self.scores = self.num_players*[0]
         self.last_marble = int(pts[6])
-        self.marbles = []
         m = Marble(0)
-        self.marbles.append(m)
         m.previous = m
         m.next = m
         self.current = m
 
     def place_marble(self, marble: Marble):
         if marble.value == 1:
-            self.marbles.append(marble)
             marble.previous = self.current
             marble.next = self.current
             self.current.next = marble
@@ -35,10 +32,8 @@ class MarbleMania:
             seven_ccw = self.current.previous
             seven_ccw.previous.next = seven_ccw.next
             seven_ccw.next.previous = seven_ccw.previous
-            self.marbles.remove(seven_ccw)
             self.scores[self.player] += marble.value + seven_ccw.value
         else:
-            self.marbles.append(marble)
             one_cw = self.current.next
             two_cw = self.current.next.next
             marble.previous = one_cw
@@ -54,17 +49,13 @@ if __name__ == '__main__':
     data = read_file(filename)
 
     game = MarbleMania(data[0])
-    player = 0
     for i in range(1, game.last_marble+1):
-        # print(game.player)
         game.place_marble(Marble(i))
-        # m = game.current
-        # t = [m.value]
-        # for i in range(len(game.marbles)-1):
-        #     t.append(m.next.value)
-        #     m = m.next
-        # print(t)
 
     print(f'The answer to Part 1 is {max(game.scores)}')
 
-    # print(f'The answer to Part 2 is {tree.find_value()}')
+    game = MarbleMania(data[0])
+    game.last_marble = 100 * game.last_marble
+    for i in range(1, game.last_marble+1):
+        game.place_marble(Marble(i))
+    print(f'The answer to Part 2 is {max(game.scores)}')
