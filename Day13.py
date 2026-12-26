@@ -1,6 +1,7 @@
 from typing import Dict, List
 
-from utils import read_file
+from utils import read_file,Part
+from collections import Counter
 
 DIRS_TO_MAP = {'v': '|', '^': '|', '>': '-', '<': '-'}
 DIRECTIONS = {'v': 1j, '^': -1j, '>': 1, '<': -1}
@@ -20,23 +21,28 @@ class Tracks:
                 else:
                     self.map[x + y*1j] = c
 
-    def move_until_crash(self) -> tuple:
-        tick = 0
+    def move_carts(self, part: Part) -> tuple:
         while True:
-            tick += 1
-            cart_positions = set()
             for c in self.carts:
                 c.move(self.map)
-                if c.position in cart_positions:
-                    return int(c.position.real), int(c.position.imag)
-                else:
-                    cart_positions.add(c.position)
+
+                counts = Counter([c.position for c in self.carts])
+                dupes = [x for x, n in counts.items() if n > 1]
+                if len(dupes) > 0:
+                    for d in dupes:
+                        if part == Part.PT1:
+                            return int(d.real), int(d.imag)
+                    self.carts = [c for c in self.carts if c.position not in dupes]
+            if len(self.carts) == 1:
+                return int(self.carts[0].position.real), int(self.carts[0].position.imag)
+
 
 class Cart:
     def __init__(self, pos: complex, direction: complex):
         self.position = pos
         self.direction = direction
         self.last_turn = 1j
+        self.crashed = False
 
     def move(self, map: Dict):
         self.position += self.direction
@@ -52,15 +58,14 @@ class Cart:
             pass
 
 
-
 if __name__ == '__main__':
     filename = 'input/Day13.txt'
     data = read_file(filename)
 
     tracks = Tracks(data)
-    crash = tracks.move_until_crash()
-
-
-
+    crash = tracks.move_carts(Part.PT1)
     print(f'The answer to Part 1 is {crash}')
 
+    tracks = Tracks(data)
+    final_cart = tracks.move_carts(Part.PT2)
+    print(f'The answer to Part 2 is {final_cart}')
