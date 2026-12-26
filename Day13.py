@@ -23,16 +23,20 @@ class Tracks:
 
     def move_carts(self, part: Part) -> tuple:
         while True:
-            for c in self.carts:
-                c.move(self.map)
+            for c in sorted(self.carts, key=lambda cart: (cart.position.imag, cart.position.real)):
+                if not c.crashed:
+                    c.move(self.map)
 
-                counts = Counter([c.position for c in self.carts])
+                counts = Counter([c.position for c in self.carts if not c.crashed])
                 dupes = [x for x, n in counts.items() if n > 1]
                 if len(dupes) > 0:
                     for d in dupes:
                         if part == Part.PT1:
                             return int(d.real), int(d.imag)
-                    self.carts = [c for c in self.carts if c.position not in dupes]
+                    for cart in self.carts:
+                        if cart.position in dupes:
+                            cart.crashed = True
+            self.carts = [cart for cart in self.carts if not cart.crashed]
             if len(self.carts) == 1:
                 return int(self.carts[0].position.real), int(self.carts[0].position.imag)
 
