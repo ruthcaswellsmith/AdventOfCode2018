@@ -16,3 +16,20 @@ if __name__ == '__main__':
             recipes.append(int(c))
         elves = move_elves(elves)
     print(f'The answer to Part 1 is {"".join([str(c) for c in recipes[NUM_RECIPES:NUM_RECIPES+10]])}')
+
+    recipes = [3, 7]
+    elves = [0, 1]
+    found = False
+    target = [int(e) for e in str(NUM_RECIPES)]
+    len_target = len(target)
+    while not found:
+        result = str(recipes[elves[0]] + recipes[elves[1]])
+        for c in result:
+            recipes.append(int(c))
+        tail_ends = [recipes[-len_target:], recipes[-(len_target+1):-1]]
+        for i, t in enumerate(tail_ends):
+            if t == target:
+                found = True
+                break
+        elves = move_elves(elves)
+    print(f'The answer to Part 2 is {len(recipes)-len_target-i}')
