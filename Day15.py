@@ -1,20 +1,22 @@
 from typing import List
 import networkx as nx
 
-from utils import read_file
+from utils import read_file, Part
 
 class Unit:
-    def __init__(self, unit_type: str):
+    def __init__(self, unit_type: str, part: Part, attack_power=None):
         self.unit_type = unit_type
         self.power = 200
         self.attack_power = 3
+        if part == Part.PT2 and unit_type == 'E':
+            self.attack_power = attack_power
 
     @property
     def enemy(self):
         return 'E' if self.unit_type == 'G' else 'G'
 
 class Caves:
-    def __init__(self, data: List[str]):
+    def __init__(self, data: List[str], part: Part, attack_power=None):
         self.g = nx.grid_2d_graph(len(data), len(data[0]))
         self.units = {}
         for i in range(len(data)):
@@ -22,7 +24,7 @@ class Caves:
                 if data[i][j] == '#':
                     self.g.remove_node((i, j))
                 elif data[i][j] in ['G', 'E']:
-                    self.units[(i, j)] = Unit(data[i][j])
+                    self.units[(i, j)] = Unit(data[i][j], part, attack_power)
         self.rounds = 0
 
     @property
@@ -126,7 +128,11 @@ if __name__ == '__main__':
     filename = 'input/Day15.txt'
     data = read_file(filename)
 
-    caves = Caves(data)
+    caves = Caves(data, Part.PT1)
     caves.fight()
+    print(f'The answer to Part 1 is {caves.rounds * caves.score}')
 
+    caves = Caves(data, Part.PT2, 19)
+    caves.fight()
+    print(f'The number of elves are {len([u for n, u in caves.units.items() if u.unit_type=='E'])}')
     print(f'The answer to Part 1 is {caves.rounds * caves.score}')
