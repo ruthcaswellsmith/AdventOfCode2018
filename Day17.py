@@ -115,3 +115,5 @@ if __name__ == '__main__':
     spring.flow_down(spring.source)
     grid = spring.visualize()
     print(f'The answer to Part 1 is {len(spring.reached)}')
+
+    print(f'The answer to Part 1 is {len(spring.settled)}')
