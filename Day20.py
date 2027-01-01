@@ -14,16 +14,16 @@ def add(a: tuple, b: tuple) -> tuple:
 
 class Map:
     def __init__(self, line: str):
-        self.paths = line[1:]
+        self.paths = line
         self.g = nx.Graph()
         self.start = (0, 0)
         self.pos = self.start
         self.g.add_node(self.pos)
 
     def build_map(self):
-        stack = []
-        while self.paths != '$':
-            char = self.paths[0]
+        stack, ind = [], 0
+        while ind < len(self.paths):
+            char = self.paths[ind]
             if char in 'NEWS':
                 self.add_room(char)
             elif char == '(':
@@ -32,7 +32,7 @@ class Map:
                 self.pos = stack[-1]
             elif char == ')':
                 stack.pop()
-            self.paths = self.paths[1:]
+            ind += 1
 
     def add_room(self, char):
         new_pos = add(self.pos, deltas[char])
